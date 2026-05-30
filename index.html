@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Learning Journal & Weekly Planner</title>
+
+  <!-- ═══════════════════════════════════════════════════
+       GOOGLE FONTS — Loaded once, cached by browser
+       Playfair Display: elegant serif for headings
+       Nunito: friendly rounded sans for body text
+  ════════════════════════════════════════════════════ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Nunito:wght@400;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ═══════════════════════════════════════════════════
+       CSS CUSTOM PROPERTIES (Variables)
+       Change these to retheme the whole app instantly
+    ════════════════════════════════════════════════════ */
+    :root {
+      --navy:      #0f0e2a;
+      --deep:      #1a1740;
+      --card:      #211e4a;
+      --card2:     #2a2660;
+      --purple:    #7c6aff;
+      --violet:    #a78bfa;
+      --lavender:  #c4b5fd;
+      --rose:      #f472b6;
+      --gold:      #fbbf24;
+      --mint:      #34d399;
+      --text:      #e8e4ff;
+      --muted:     #9b97c8;
+      --border:    rgba(124,106,255,0.25);
+      --glow:      rgba(124,106,255,0.18);
+      --radius:    14px;
+      --radiusSm:  8px;
+      --shadow:    0 8px 32px rgba(0,0,0,0.45);
+      --trans:     all 0.25s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ═══════════════════════════════════════════════════
+       RESET & BASE STYLES
+    ════════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--navy);
+      color: var(--text);
+      min-height: 100vh;
+      /* Subtle star-like noise texture */
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(124,106,255,0.15) 0%, transparent 60%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--deep); }
+    ::-webkit-scrollbar-thumb { background: var(--card2); border-radius: 3px; }
+
+    /* ═══════════════════════════════════════════════════
+       APP WRAPPER
+    ════════════════════════════════════════════════════ */
+    #app {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 16px 80px;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       HEADER — App title + today's date + streak
+    ════════════════════════════════════════════════════ */
+    header {
+      padding: 28px 0 12px;
+      text-align: center;
+      position: relative;
+    }
+
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      background: linear-gradient(135deg, var(--lavender) 0%, var(--rose) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+    }
+
+    #today-display {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    #streak-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, rgba(251,191,36,0.15), rgba(244,114,182,0.1));
+      border: 1px solid rgba(251,191,36,0.3);
+      border-radius: 30px;
+      padding: 6px 18px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-top: 14px;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       TAB NAVIGATION
+    ════════════════════════════════════════════════════ */
+    nav {
+      display: flex;
+      gap: 6px;
+      background: var(--deep);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 5px;
+      margin: 18px 0 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: 'Nunito', sans-serif;
+      font-size: clamp(0.75rem, 2vw, 0.9rem);
+      font-weight: 700;
+      padding: 10px 8px;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: var(--trans);
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { color: var(--lavender); }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--purple), #5b4dcc);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(124,106,255,0.4);
+    }
+
+    /* ═══════════════════════════════════════════════════
+       TAB PANELS — Only the active one is visible
+    ════════════════════════════════════════════════════ */
+    .tab-panel { display: none; animation: fadeIn 0.3s ease; }
+    .tab-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ═══════════════════════════════════════════════════
+       WEEK NAVIGATION BAR (arrows + week label)
+    ════════════════════════════════════════════════════ */
+    .week-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .week-nav h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: var(--lavender);
+    }
+
+    .nav-arrow {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--lavender);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: var(--trans);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-arrow:hover {
+      background: var(--purple);
+      color: #fff;
+      border-color: var(--purple);
+    }
+
+    /* ═══════════════════════════════════════════════════
+       DAY CARDS — Each day of the week
+    ════════════════════════════════════════════════════ */
+    .day-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      transition: var(--trans);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Accent line on the left */
+    .day-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg, var(--purple), var(--rose));
+      border-radius: 4px 0 0 4px;
+    }
+
+    .day-card:hover { border-color: rgba(124,106,255,0.5); box-shadow: 0 4px 20px var(--glow); }
+
+    /* "Today" card gets a special highlight */
+    .day-card.today {
+      border-color: rgba(124,106,255,0.6);
+      background: linear-gradient(135deg, var(--card), rgba(124,106,255,0.08));
+    }
+
+    .day-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .day-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--lavender);
+    }
+
+    .day-date {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: rgba(255,255,255,0.05);
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .today-badge {
+      font-size: 0.7rem;
+      background: linear-gradient(135deg, var(--purple), var(--rose));
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 800;
+    }
+
+    /* Grid: Plan | Done side by side on wider screens */
+    .day-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .day-fields { grid-template-columns: 1fr; }
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field-group label span { margin-right: 4px; }
+
+    textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: var(--radiusSm);
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.88rem;
+      padding: 10px 12px;
+      resize: vertical;
+      min-height: 80px;
+      transition: var(--trans);
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--purple);
+      background: rgba(124,106,255,0.07);
+    }
+
+    textarea::placeholder { color: rgba(155,151,200,0.5); }
+
+    /* Tag input row */
+    .day-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tag-input-wrap {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .tag-input-wrap label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"].tag-input {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: var(--radiusSm);
+      color: var(--lavender);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.85rem;
+      padding: 8px 12px;
+      transition: var(--trans);
+    }
+
+    input[type="text"].tag-input:focus {
+      outline: none;
+      border-color: var(--purple);
+      background: rgba(124,106,255,0.07);
+    }
+
+    /* Mood selector */
+    .mood-wrap { min-width: 140px; }
+
+    .mood-wrap label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .mood-options {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mood-btn {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: var(--radiusSm);
+      padding: 5px 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: var(--trans);
+      line-height: 1;
+    }
+
+    .mood-btn:hover { background: rgba(124,106,255,0.2); border-color: var(--purple); }
+
+    .mood-btn.selected {
+      background: rgba(124,106,255,0.3);
+      border-color: var(--purple);
+      box-shadow: 0 0 8px var(--glow);
+    }
+
+    /* ═══════════════════════════════════════════════════
+       SAVE BUTTON
+    ════════════════════════════════════════════════════ */
+    .save-btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      margin-top: 20px;
+      background: linear-gradient(135deg, var(--purple) 0%, #5b4dcc 100%);
+      border: none;
+      border-radius: var(--radius);
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: var(--trans);
+      box-shadow: 0 4px 20px rgba(124,106,255,0.35);
+    }
+
+    .save-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(124,106,255,0.5);
+    }
+
+    .save-btn:active { transform: translateY(0); }
+
+    /* Toast notification */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: linear-gradient(135deg, var(--purple), #5b4dcc);
+      color: #fff;
+      padding: 12px 28px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+      transition: transform 0.35s cubic-bezier(.4,0,.2,1);
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ═══════════════════════════════════════════════════
+       HISTORY VIEW
+    ════════════════════════════════════════════════════ */
+    .history-controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem;
+      padding: 11px 16px;
+      transition: var(--trans);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--purple);
+    }
+
+    .search-input::placeholder { color: var(--muted); }
+
+    .export-btn {
+      background: linear-gradient(135deg, var(--mint), #059669);
+      border: none;
+      border-radius: var(--radius);
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 11px 18px;
+      cursor: pointer;
+      transition: var(--trans);
+      white-space: nowrap;
+    }
+
+    .export-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 15px rgba(52,211,153,0.35); }
+
+    /* Collapsible week history card */
+    .history-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+      transition: var(--trans);
+    }
+
+    .history-card:hover { border-color: rgba(124,106,255,0.5); }
+
+    .history-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      cursor: pointer;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .history-card-header h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.98rem;
+      color: var(--lavender);
+    }
+
+    .history-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill {
+      background: rgba(124,106,255,0.15);
+      border: 1px solid rgba(124,106,255,0.3);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--lavender);
+    }
+
+    .pill.green { background: rgba(52,211,153,0.12); border-color: rgba(52,211,153,0.3); color: var(--mint); }
+    .pill.gold  { background: rgba(251,191,36,0.12);  border-color: rgba(251,191,36,0.3);  color: var(--gold);  }
+
+    .chevron {
+      color: var(--muted);
+      font-size: 0.9rem;
+      transition: transform 0.25s ease;
+    }
+
+    .history-card.open .chevron { transform: rotate(180deg); }
+
+    .history-card-body {
+      display: none;
+      padding: 0 18px 18px;
+      border-top: 1px solid var(--border);
+      animation: fadeIn 0.25s ease;
+    }
+
+    .history-card.open .history-card-body { display: block; }
+
+    /* Mini day row inside history */
+    .history-day {
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .history-day:last-child { border-bottom: none; }
+
+    .history-day-name {
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: var(--lavender);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .history-day-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 500px) { .history-day-content { grid-template-columns: 1fr; } }
+
+    .history-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .history-text {
+      font-size: 0.83rem;
+      color: var(--text);
+      opacity: 0.85;
+      line-height: 1.5;
+    }
+
+    .tag-chip {
+      display: inline-block;
+      background: rgba(167,139,250,0.15);
+      color: var(--violet);
+      border-radius: 12px;
+      padding: 2px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin: 2px 3px 2px 0;
+    }
+
+    #no-history {
+      text-align: center;
+      color: var(--muted);
+      padding: 48px 0;
+      font-size: 0.95rem;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       REVIEW VIEW
+    ════════════════════════════════════════════════════ */
+    .review-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .review-section h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      color: var(--lavender);
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Completion rate progress bar */
+    .completion-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 10px 0;
+    }
+
+    .progress-bar-bg {
+      flex: 1;
+      background: rgba(255,255,255,0.06);
+      border-radius: 30px;
+      height: 12px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 30px;
+      background: linear-gradient(90deg, var(--purple), var(--rose));
+      transition: width 0.6s cubic-bezier(.4,0,.2,1);
+    }
+
+    .completion-pct {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--lavender);
+      min-width: 44px;
+    }
+
+    /* Review day comparison row */
+    .review-day {
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .review-day:last-child { border-bottom: none; margin-bottom: 0; }
+
+    .review-day-title {
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .review-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 500px) { .review-row { grid-template-columns: 1fr; } }
+
+    .review-col {
+      background: rgba(255,255,255,0.03);
+      border-radius: var(--radiusSm);
+      padding: 10px 12px;
+    }
+
+    .review-col-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin-bottom: 5px;
+    }
+
+    .plan-label  { color: var(--violet); }
+    .done-label  { color: var(--mint); }
+
+    .review-col p {
+      font-size: 0.85rem;
+      color: var(--text);
+      opacity: 0.85;
+      line-height: 1.55;
+    }
+
+    /* Tag word cloud */
+    #tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 4px 0;
+    }
+
+    .cloud-tag {
+      background: rgba(124,106,255,0.15);
+      border: 1px solid rgba(124,106,255,0.3);
+      color: var(--lavender);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: default;
+      transition: var(--trans);
+    }
+
+    .cloud-tag:hover { background: rgba(124,106,255,0.3); }
+
+    /* Weekly reflection box */
+    #reflection-text {
+      width: 100%;
+      min-height: 100px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: var(--radiusSm);
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem;
+      padding: 12px 14px;
+      resize: vertical;
+      transition: var(--trans);
+    }
+
+    #reflection-text:focus { outline: none; border-color: var(--purple); }
+
+    .save-reflection-btn {
+      margin-top: 10px;
+      background: linear-gradient(135deg, var(--rose), #db2777);
+      border: none;
+      border-radius: var(--radiusSm);
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 10px 22px;
+      cursor: pointer;
+      transition: var(--trans);
+    }
+
+    .save-reflection-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 15px rgba(244,114,182,0.35); }
+
+    /* ═══════════════════════════════════════════════════
+       EMPTY STATE
+    ════════════════════════════════════════════════════ */
+    .empty-state {
+      text-align: center;
+      padding: 32px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       SECTION TITLES (used in Review)
+    ════════════════════════════════════════════════════ */
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      color: var(--lavender);
+      margin-bottom: 14px;
+    }
+
+  </style>
+</head>
+
+<body>
+  <!-- ═══════════════════════════════════════════════════
+       TOAST NOTIFICATION (appears briefly after save)
+  ════════════════════════════════════════════════════ -->
+  <div id="toast">✓ Saved!</div>
+
+  <div id="app">
+
+    <!-- ═══════════════════════════════════════════════
+         HEADER
+    ════════════════════════════════════════════════ -->
+    <header>
+      <h1>📖 My Learning Journal</h1>
+      <div id="today-display"></div>
+      <div id="streak-banner">🔥 Loading streak...</div>
+    </header>
+
+    <!-- ═══════════════════════════════════════════════
+         3-TAB NAVIGATION
+    ════════════════════════════════════════════════ -->
+    <nav>
+      <button class="tab-btn active" onclick="switchTab('planner')">📅 This Week</button>
+      <button class="tab-btn"        onclick="switchTab('history')">🗂️ History</button>
+      <button class="tab-btn"        onclick="switchTab('review')">📊 Review</button>
+    </nav>
+
+    <!-- ════════════════════════════════════════════════
+         TAB 1: WEEKLY PLANNER
+    ════════════════════════════════════════════════ -->
+    <div id="tab-planner" class="tab-panel active">
+
+      <!-- Week navigation: ← Week of ... → -->
+      <div class="week-nav">
+        <button class="nav-arrow" onclick="changeWeek(-1)" title="Previous week">◀️</button>
+        <h2 id="week-label">Week of ...</h2>
+        <button class="nav-arrow" onclick="changeWeek(+1)" title="Next week">▶️</button>
+      </div>
+
+      <!-- The 7 day cards are injected here by JS -->
+      <div id="days-container"></div>
+
+      <!-- Save Week button -->
+      <button class="save-btn" onclick="saveWeek()">💾 Save Week</button>
+
+    </div>
+
+    <!-- ════════════════════════════════════════════════
+         TAB 2: HISTORY
+    ════════════════════════════════════════════════ -->
+    <div id="tab-history" class="tab-panel">
+
+      <div class="history-controls">
+        <input
+          type="text"
+          class="search-input"
+          id="history-search"
+          placeholder="🔍 Search by keyword or #tag..."
+          oninput="renderHistory()"
+        />
+        <button class="export-btn" onclick="exportJSON()">⬇ Export JSON</button>
+      </div>
+
+      <!-- History cards injected here -->
+      <div id="history-container">
+        <div id="no-history" class="empty-state">
+          No saved weeks yet. Start planning! 📝
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ════════════════════════════════════════════════
+         TAB 3: WEEKLY REVIEW
+    ════════════════════════════════════════════════ -->
+    <div id="tab-review" class="tab-panel">
+
+      <!-- Completion rate section -->
+      <div class="review-section">
+        <h3>📈 Completion Rate — This Week</h3>
+        <div class="completion-wrap">
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="completion-bar" style="width:0%"></div>
+          </div>
+          <div class="completion-pct" id="completion-pct">0%</div>
+        </div>
+        <p style="font-size:0.82rem; color:var(--muted); margin-top:4px;" id="completion-detail"></p>
+      </div>
+
+      <!-- Plan vs Done comparison -->
+      <div class="review-section">
+        <h3>🔍 Plan vs. Done — Day by Day</h3>
+        <div id="review-days"></div>
+      </div>
+
+      <!-- Tag word cloud -->
+      <div class="review-section">
+        <h3>🏷️ Topics This Week</h3>
+        <div id="tag-cloud"><span style="color:var(--muted);font-size:0.85rem;">No tags yet.</span></div>
+      </div>
+
+      <!-- Weekly reflection -->
+      <div class="review-section">
+        <h3>✍️ Weekly Reflection</h3>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">What's your biggest learning this week?</p>
+        <textarea id="reflection-text" placeholder="Reflect on your week..."></textarea>
+        <button class="save-reflection-btn" onclick="saveReflection()">Save Reflection</button>
+      </div>
+
+    </div>
+
+  </div><!-- /#app -->
+
+
+  <script>
+    /* ════════════════════════════════════════════════════════
+       SECTION 1: STATE VARIABLES
+       These variables hold the current "state" (what week we're
+       viewing, today's date, etc.) throughout the app's lifecycle.
+    ════════════════════════════════════════════════════════ */
+
+    // today is a real Date object set to midnight in local time
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // weekOffset: 0 = current week, -1 = last week, +1 = next week, etc.
+    let weekOffset = 0;
+
+    // Day names for display
+    const DAY_NAMES = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+
+    // Mood options: value stored + emoji shown
+    const MOODS = [
+      { val: 'great', emoji: '😄', label: 'Great' },
+      { val: 'good',  emoji: '🙂', label: 'Good'  },
+      { val: 'okay',  emoji: '😐', label: 'Okay'  },
+      { val: 'tough', emoji: '😓', label: 'Tough' },
+    ];
+
+    /* ════════════════════════════════════════════════════════
+       SECTION 2: DATE UTILITIES
+       Helper functions to work with weeks and dates
+    ════════════════════════════════════════════════════════ */
+
+    // Returns a new Date for Monday of the week containing `date`
+    const getMondayOf = (date) => {
+      const d = new Date(date);
+      // getDay() returns 0=Sun,1=Mon...6=Sat. We want Mon=0.
+      const day = d.getDay(); // 0-6
+      const diff = (day === 0) ? -6 : 1 - day; // shift to Monday
+      d.setDate(d.getDate() + diff);
+      d.setHours(0, 0, 0, 0);
+      return d;
+    };
+
+    // Adds `n` days to a Date and returns a NEW Date
+    const addDays = (date, n) => {
+      const d = new Date(date);
+      d.setDate(d.getDate() + n);
+      return d;
+    };
+
+    // Formats a Date to "YYYY-MM-DD" string (for storage keys)
+    const fmtDate = (date) => date.toISOString().slice(0, 10);
+
+    // Formats a Date to "Mon DD" for display (e.g. "Jun 03")
+    const fmtDisplay = (date) =>
+      date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+
+    // Returns "YYYY-WNN" week key from Monday's date (for plan storage)
+    const getWeekKey = (monday) => {
+      const y = monday.getFullYear();
+      // ISO week number calculation
+      const jan1 = new Date(y, 0, 1);
+      const wk = Math.ceil((((monday - jan1) / 86400000) + jan1.getDay() + 1) / 7);
+      return `weekPlan_${y}-W${String(wk).padStart(2, '0')}`;
+    };
+
+    /* ════════════════════════════════════════════════════════
+       SECTION 3: LOCALSTORAGE HELPERS
+       All read/write operations for persistent data go here
+    ════════════════════════════════════════════════════════ */
+
+    // Save an object as JSON to a localStorage key
+    const lsSet = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+
+    // Read JSON from localStorage; returns null if not found
+    const lsGet = (key) => {
+      try {
+        return JSON.parse(localStorage.getItem(key));
+      } catch { return null; }
+    };
+
+    // Returns the Monday for the currently viewed week
+    const currentMonday = () => addDays(getMondayOf(today), weekOffset * 7);
+
+    /* ════════════════════════════════════════════════════════
+       SECTION 4: RENDER PLANNER (Tab 1)
+       Builds the 7 day-cards for the current week offset
+    ════════════════════════════════════════════════════════ */
+
+    const renderPlanner = () => {
+      const monday = currentMonday();
+      const sunday = addDays(monday, 6);
+      const weekKey = getWeekKey(monday);
+
+      // Update the week label at the top
+      document.getElementById('week-label').textContent =
+        `Week of ${fmtDisplay(monday)} – ${fmtDisplay(sunday)}`;
+
+      // Load any previously saved data for this week
+      const weekData = lsGet(weekKey) || {};
+
+      let html = '';
+
+      DAY_NAMES.forEach((name, i) => {
+        const date = addDays(monday, i);
+        const dateStr = fmtDate(date);
+        const isToday = dateStr === fmtDate(today);
+        const dayData = weekData[dateStr] || {};
+
+        // Escape any saved text to prevent HTML injection
+        const plan  = (dayData.plan  || '').replace(/</g,'&lt;');
+        const done  = (dayData.done  || '').replace(/</g,'&lt;');
+        const tags  = (dayData.tags  || '');
+        const mood  = (dayData.mood  || '');
+
+        // Build mood buttons HTML
+        const moodBtns = MOODS.map(m =>
+          `<button
+            class="mood-btn ${mood === m.val ? 'selected' : ''}"
+            title="${m.label}"
+            onclick="selectMood('${dateStr}', '${m.val}', this)"
+          >${m.emoji}</button>`
+        ).join('');
+
+        html += `
+          <div class="day-card ${isToday ? 'today' : ''}" data-date="${dateStr}">
+            <div class="day-header">
+              <span class="day-name">${name}</span>
+              <span class="day-date">${fmtDisplay(date)}</span>
+              ${isToday ? '<span class="today-badge">Today</span>' : ''}
+            </div>
+
+            <div class="day-fields">
+              <div class="field-group">
+                <label><span>📌</span> Plan</label>
+                <textarea
+                  id="plan-${dateStr}"
+                  placeholder="What do I want to learn today?"
+                >${plan}</textarea>
+              </div>
+              <div class="field-group">
+                <label><span>✅</span> Done</label>
+                <textarea
+                  id="done-${dateStr}"
+                  placeholder="What did I actually do?"
+                >${done}</textarea>
+              </div>
+            </div>
+
+            <div class="day-meta">
+              <div class="tag-input-wrap">
+                <label>🏷 Topics (space-separated)</label>
+                <input
+                  type="text"
+                  class="tag-input"
+                  id="tags-${dateStr}"
+                  placeholder="#Python #Maths #LeetCode"
+                  value="${tags}"
+                />
+              </div>
+              <div class="mood-wrap">
+                <label>😊 Mood</label>
+                <div class="mood-options">${moodBtns}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      document.getElementById('days-container').innerHTML = html;
+    };
+
+    /* ════════════════════════════════════════════════════════
+       SECTION 5: SAVE WEEK (Tab 1)
+       Reads all 7 day fields and saves to localStorage
+    ════════════════════════════════════════════════════════ */
+
+    const saveWeek = () => {
+      const monday = currentMonday();
+      const weekKey = getWeekKey(monday);
+      const weekData = lsGet(weekKey) || {};
+
+      DAY_NAMES.forEach((_, i) => {
+        const dateStr = fmtDate(addDays(monday, i));
+
+        const plan = document.getElementById(`plan-${dateStr}`)?.value || '';
+        const done = document.getElementById(`done-${dateStr}`)?.value || '';
+        const tags = document.getElementById(`tags-${dateStr}`)?.value || '';
+        // Mood is stored in-memory per day via selectMood() → picked up from weekData
+        const mood = (weekData[dateStr] || {}).mood || '';
+
+        // Only save if at least something has been filled
+        if (plan || done || tags || mood) {
+          weekData[dateStr] = { plan, done, tags, mood };
+        }
+      });
+
+      lsSet(weekKey, weekData);
+      showToast('✓ Week saved!');
+      updateStreak();
+    };
+
+    /* ════════════════════════════════════════════════════════
+       SECTION 6: MOOD SELECTION
+       Called when user clicks a mood emoji; stores it instantly
+    ════════════════════════════════════════════════════════ */
+
+    const selectMood = (dateStr, moodVal, btn) => {
+      const monday = currentMonday();
+      const weekKey = getWeekKey(monday);
+      const weekData = lsGet(weekKey) || {};
+      if (!weekData[dateStr]) weekData[dateStr] = {};
+      weekData[dateStr].mood = moodVal;
+      lsSet(weekKey, weekData);
+
+      // Update the visual "selected" class instantly (no full re-render needed)
+      btn.closest('.mood-options').querySelectorAll('.mood-btn')
+         .forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    };
+
+    /* ════════════════════════════════════════════════════════
+       SECTION 7: WEEK NAVIGATION
+       Changes weekOffset and re-renders the planner
+    ════════════════════════════════════════════════════════ */
+
+    const changeWeek = (delta) => {
+      weekOffset += delta;
+      renderPlanner();
+    };
+
+    /* ════════════════════════════════════════════════════════
+       SECTION 8: STREAK COUNTER
+       Counts how many consecutive past days have a "done" entry
+    ════════════════════════════════════════════════════════ */
+
+    const updateStreak = () => {
+      let streak = 0;
+      let checkDate = new Date(today);
+
+      // Walk backwards day by day checking if "done" was filled
+      for (let i = 0; i < 365; i++) {
+        const dateStr = fmtDate(checkDate);
+        const monday = getMondayOf(checkDate);
+        const weekKey = getWeekKey(monday);
+        const weekData = lsGet(weekKey) || {};
+        const day = weekData[dateStr] || {};
+
+        if (day.done && day.done.trim().length > 0) {
+          streak++;
+        } else {
+          break; // Stop at first gap
+        }
+
+        checkDate = addDays(checkDate, -1); // go back 1 day
+      }
+
+      const el = document.getElementById('streak-banner');
+      if (streak === 0) {
+        el.textContent = '✨ Start logging to build your streak!';
+      } else if (streak === 1) {
+        el.textContent = '🔥 1 day logged — keep going!';
+      } else {
+        el.textContent = `🔥 You've logged ${streak} days in a row!`;
+      }
+    };
+
+    /* ════════════════════════════════════════════════════════
+       SECTION 9: RENDER HISTORY (Tab 2)
+       Reads all localStorage keys, builds collapsible cards
+    ════════════════════════════════════════════════════════ */
+
+    const renderHistory = () => {
+      const query = document.getElementById('history-search').value.toLowerCase().trim();
+
+      // Gather all week keys from localStorage
+      const weekKeys = Object.keys(localStorage)
+        .filter(k => k.startsWith('weekPlan_'))
+        .sort()
+        .reverse(); // Most recent first
+
+      if (weekKeys.length === 0) {
+        document.getElementById('history-container').innerHTML =
+          `<div class="empty-state" id="no-history">No saved weeks yet. Start planning! 📝</div>`;
+        return;
+      }
+
+      let html = '';
+      let anyMatch = false;
+
+      weekKeys.forEach(weekKey => {
+        const weekData = lsGet(weekKey) || {};
+        const dates = Object.keys(weekData).sort();
+        if (dates.length === 0) return;
+
+        // ── Search filter ──────────────────────────────────────
+        // If there's a query, check if any day's text/tags match
+        const matchesDays = dates.filter(dateStr => {
+          if (!query) return true;
+          const d = weekData[dateStr];
+          return (
+            (d.plan  || '').toLowerCase().includes(query) ||
+            (d.done  || '').toLowerCase().includes(query) ||
+            (d.tags  || '').toLowerCase().includes(query)
+          );
+        });
+
+        if (query && matchesDays.length === 0) return;
+        anyMatch = true;
+
+        // ── Compute stats for the card header ─────────────────
+        const allDays = dates.length;
+        const daysPlanned = dates.filter(d => (weekData[d].plan || '').trim()).length;
+        const daysLogged  = dates.filter(d => (weekData[d].done || '').trim()).length;
+
+        // Gather all tags across the week
+        const tagCount = {};
+        dates.forEach(d => {
+          (weekData[d].tags || '').split(/\s+/).forEach(t => {
+            if (t.startsWith('#') && t.length > 1) {
+              tagCount[t] = (tagCount[t] || 0) + 1;
+            }
+          });
+        });
+        const topTags = Object.entries(tagCount)
+          .sort((a,b) => b[1]-a[1])
+          .slice(0, 5)
+          .map(([t]) => t);
+
+        // ── Build week date range label ───────────────────────
+        const firstDate = new Date(dates[0]);
+        const lastDate  = new Date(dates[dates.length - 1]);
+        const rangeLabel = `${fmtDisplay(firstDate)} – ${fmtDisplay(lastDate)}`;
+
+        // ── Day-by-day detail rows ────────────────────────────
+        const daysHtml = (query ? matchesDays : dates).map(dateStr => {
+          const d = weekData[dateStr];
+          const dayObj = new Date(dateStr);
+          const dayName = dayObj.toLocaleDateString('en-GB', {weekday:'long'});
+          const tagsHtml = (d.tags || '').split(/\s+/)
+            .filter(t => t.startsWith('#'))
+            .map(t => `<span class="tag-chip">${t}</span>`)
+            .join('');
+          const moodEmoji = MOODS.find(m => m.val === d.mood)?.emoji || '';
+
+          return `
+            <div class="history-day">
+              <div class="history-day-name">
+                ${moodEmoji} ${dayName}
+                <span style="font-weight:400;color:var(--muted);font-size:0.75rem;">${fmtDisplay(dayObj)}</span>
+              </div>
+              <div class="history-day-content">
+                <div>
+                  <div class="history-label">📌 Plan</div>
+                  <div class="history-text">${(d.plan||'').replace(/\n/g,'<br>') || '<em style="color:var(--muted)">—</em>'}</div>
+                </div>
+                <div>
+                  <div class="history-label">✅ Done</div>
+                  <div class="history-text">${(d.done||'').replace(/\n/g,'<br>') || '<em style="color:var(--muted)">—</em>'}</div>
+                </div>
+              </div>
+              ${tagsHtml ? `<div style="margin-top:6px">${tagsHtml}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        // ── Top-tags pills ────────────────────────────────────
+        const tagPills = topTags.map(t => `<span class="pill">${t}</span>`).join('');
+
+        html += `
+          <div class="history-card" id="hcard-${weekKey}">
+            <div class="history-card-header" onclick="toggleHistoryCard('${weekKey}')">
+              <h3>📅 ${rangeLabel}</h3>
+              <div class="history-meta">
+                <span class="pill">${allDays} days</span>
+                <span class="pill green">Logged: ${daysLogged}</span>
+                <span class="pill">Planned: ${daysPlanned}</span>
+                ${tagPills}
+              </div>
+              <span class="chevron">▼</span>
+            </div>
+            <div class="history-card-body">
+              ${daysHtml}
+            </div>
+          </div>
+        `;
+      });
+
+      document.getElementById('history-container').innerHTML =
+        anyMatch ? html : `<div class="empty-state">No entries match your search.</div>`;
+    };
+
+    // Toggle a history card open/closed
+    const toggleHistoryCard = (id) => {
+      document.getElementById(`hcard-${id}`)?.classList.toggle('open');
+    };
+
+    /* ════════════════════════════════════════════════════════
+       SECTION 10: EXPORT JSON
+       Collects all data and triggers a browser file download
+    ════════════════════════════════════════════════════════ */
+
+    const exportJSON = () => {
+      const all = {};
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith('weekPlan_') || k.startsWith('reflection_')) {
+          all[k] = lsGet(k);
+        }
+      });
+
+      // Create a hidden <a> and click it to download
+      const blob = new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' });
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      a.href     = url;
+      a.download = `learning-journal-${fmtDate(today)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('✓ Journal exported!');
+    };
+
+    /* ════════════════════════════════════════════════════════
+       SECTION 11: RENDER REVIEW (Tab 3)
+       For the CURRENT week, builds plan/done comparison,
+       completion rate, tag cloud, and reflection box
+    ════════════════════════════════════════════════════════ */
+
+    const renderReview = () => {
+      // Always reviews the CURRENT week (not weekOffset week)
+      const monday = getMondayOf(today);
+      const weekKey = getWeekKey(monday);
+      const weekData = lsGet(weekKey) || {};
+
+      // ── Completion Rate ────────────────────────────────────
+      let daysPlanned = 0, daysLogged = 0;
+      const allTagsFlat = [];
+
+      DAY_NAMES.forEach((_, i) => {
+        const dateStr = fmtDate(addDays(monday, i));
+        const d = weekData[dateStr] || {};
+        if ((d.plan || '').trim()) daysPlanned++;
+        if ((d.done || '').trim()) daysLogged++;
+        // Collect tags
+        (d.tags || '').split(/\s+/).forEach(t => {
+          if (t.startsWith('#') && t.length > 1) allTagsFlat.push(t);
+        });
+      });
+
+      const pct = daysPlanned > 0 ? Math.round((daysLogged / daysPlanned) * 100) : 0;
+      document.getElementById('completion-bar').style.width = `${pct}%`;
+      document.getElementById('completion-pct').textContent  = `${pct}%`;
+      document.getElementById('completion-detail').textContent =
+        `Logged ${daysLogged} of ${daysPlanned} planned days this week`;
+
+      // ── Plan vs Done rows ──────────────────────────────────
+      let reviewHtml = '';
+      DAY_NAMES.forEach((name, i) => {
+        const dateStr = fmtDate(addDays(monday, i));
+        const d = weekData[dateStr] || {};
+        const moodEmoji = MOODS.find(m => m.val === d.mood)?.emoji || '';
+        const hasPlan = (d.plan || '').trim();
+        const hasDone = (d.done || '').trim();
+
+        if (!hasPlan && !hasDone) return; // Skip empty days
+
+        reviewHtml += `
+          <div class="review-day">
+            <div class="review-day-title">
+              ${moodEmoji} ${name}
+              <span style="font-weight:400;color:var(--muted);font-size:0.72rem;">${fmtDisplay(addDays(monday,i))}</span>
+            </div>
+            <div class="review-row">
+              <div class="review-col">
+                <div class="review-col-label plan-label">📌 Planned</div>
+                <p>${(d.plan||'').replace(/\n/g,'<br>') || '<em style="opacity:.4">—</em>'}</p>
+              </div>
+              <div class="review-col">
+                <div class="review-col-label done-label">✅ Done</div>
+                <p>${(d.done||'').replace(/\n/g,'<br>') || '<em style="opacity:.4">—</em>'}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      document.getElementById('review-days').innerHTML =
+        reviewHtml || `<div class="empty-state">No entries for this week yet.</div>`;
+
+      // ── Tag Cloud ──────────────────────────────────────────
+      const tagCount = {};
+      allTagsFlat.forEach(t => { tagCount[t] = (tagCount[t]||0)+1; });
+      const sorted = Object.entries(tagCount).sort((a,b)=>b[1]-a[1]);
+
+      const cloudEl = document.getElementById('tag-cloud');
+      if (sorted.length === 0) {
+        cloudEl.innerHTML = `<span style="color:var(--muted);font-size:0.85rem;">No tags logged this week.</span>`;
+      } else {
+        const maxCount = sorted[0][1];
+        cloudEl.innerHTML = sorted.map(([tag, count]) => {
+          // Scale font size 0.8–1.3rem based on frequency
+          const size = 0.8 + (count / maxCount) * 0.5;
+          return `<span class="cloud-tag" style="font-size:${size.toFixed(2)}rem">${tag} <sup>${count}</sup></span>`;
+        }).join('');
+      }
+
+      // ── Reflection ────────────────────────────────────────
+      const reflectionKey = `reflection_${fmtDate(monday)}`;
+      const saved = lsGet(reflectionKey);
+      document.getElementById('reflection-text').value = saved?.text || '';
+    };
+
+    /* ════════════════════════════════════════════════════════
+       SECTION 12: SAVE REFLECTION
+    ════════════════════════════════════════════════════════ */
+
+    const saveReflection = () => {
+      const monday = getMondayOf(today);
+      const key = `reflection_${fmtDate(monday)}`;
+      lsSet(key, { text: document.getElementById('reflection-text').value });
+      showToast('✓ Reflection saved!');
+    };
+
+    /* ════════════════════════════════════════════════════════
+       SECTION 13: TAB SWITCHING
+       Shows/hides tab panels and triggers render for each view
+    ════════════════════════════════════════════════════════ */
+
+    const switchTab = (name) => {
+      // Hide all panels and deactivate all buttons
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+      // Show target panel
+      document.getElementById(`tab-${name}`).classList.add('active');
+
+      // Activate the corresponding button
+      const btnMap = { planner: 0, history: 1, review: 2 };
+      document.querySelectorAll('.tab-btn')[btnMap[name]].classList.add('active');
+
+      // Render the appropriate view's content
+      if (name === 'planner') renderPlanner();
+      if (name === 'history') renderHistory();
+      if (name === 'review')  renderReview();
+    };
+
+    /* ════════════════════════════════════════════════════════
+       SECTION 14: TOAST NOTIFICATION HELPER
+       Briefly shows a success message at the bottom of screen
+    ════════════════════════════════════════════════════════ */
+
+    const showToast = (msg) => {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    };
+
+    /* ════════════════════════════════════════════════════════
+       SECTION 15: INIT
+       Runs when the page first loads
+    ════════════════════════════════════════════════════════ */
+
+    const init = () => {
+      // Show today's date in header
+      const todayFmt = today.toLocaleDateString('en-GB', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+      document.getElementById('today-display').textContent = `Today is ${todayFmt}`;
+
+      // Render streak, then the planner
+      updateStreak();
+      renderPlanner();
+    };
+
+    // Fire init when the page is ready
+    init();
+
+  </script>
+</body>
+</html>
